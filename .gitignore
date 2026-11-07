@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+content/
+content_small/
+state/
+runs/
+tests/_work/
+results/*.png
+results/*.pdf
+runs_smoke/
+results_smoke/
+runs_mini/

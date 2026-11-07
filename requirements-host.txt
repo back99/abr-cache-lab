@@ -1,0 +1,4 @@
+# Host side only needs the runner (stdlib + PyYAML) and pytest for the Docker tests.
+# Works with the macOS system Python 3.9 as well.
+PyYAML==6.0.3
+pytest==8.3.5

@@ -1,0 +1,15 @@
+# Used by test C5: 60 s run, 10 viewers; the test stops the origin at 30 s.
+name: fault
+seeds: [1]
+fixed:
+  viewers: 10
+  duration: 60
+  warmup: 0
+  clips: 6
+  zipf_alpha: 0.8
+  pattern: stable
+  seg_len: 4
+  depth: 5
+  policy: A
+  cache_frac: 0.5
+  cache_basis: d1

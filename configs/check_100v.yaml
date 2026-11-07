@@ -1,0 +1,18 @@
+# Overload check (limitation 3): repeat some T2 runs with 100 viewers.
+name: check_100v
+seeds: [1, 2]
+fixed:
+  viewers: 200
+  duration: 600       # seconds per run
+  warmup: 120         # first 20% is dropped in the analysis
+  clips: 30
+  zipf_alpha: 0.8
+  pattern: stable
+  seg_len: 4
+  depth: 5
+  policy: A
+  cache_frac: 0.5
+  cache_basis: d1     # d1 = Alternative A (same GB for all ladders); own = Alternative B
+blocks:
+  - set: {viewers: 100}
+    vary: {depth: [3, 7]}

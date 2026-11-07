@@ -1,0 +1,18 @@
+# T5 (If Time Permits): Policy B = full ladder for the top 20% of clips, d=3 for the rest.
+# Policy A is T2 at d=7. 5 runs.
+name: t5_policy
+seeds: [1, 2, 3, 4, 5]
+fixed:
+  viewers: 200
+  duration: 600       # seconds per run
+  warmup: 120         # first 20% is dropped in the analysis
+  clips: 30
+  zipf_alpha: 0.8
+  pattern: stable
+  seg_len: 4
+  depth: 5
+  policy: A
+  cache_frac: 0.5
+  cache_basis: d1     # d1 = Alternative A (same GB for all ladders); own = Alternative B
+blocks:
+  - set: {policy: B, depth: 7}

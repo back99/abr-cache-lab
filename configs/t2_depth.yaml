@@ -1,0 +1,17 @@
+# T2 (Essential, RQ1/H1): ladder depth, 4 s segments, stable bandwidth, 50% cache. 20 runs.
+name: t2_depth
+seeds: [1, 2, 3, 4, 5]
+fixed:
+  viewers: 200
+  duration: 600       # seconds per run
+  warmup: 120         # first 20% is dropped in the analysis
+  clips: 30
+  zipf_alpha: 0.8
+  pattern: stable
+  seg_len: 4
+  depth: 5
+  policy: A
+  cache_frac: 0.5
+  cache_basis: d1     # d1 = Alternative A (same GB for all ladders); own = Alternative B
+blocks:
+  - vary: {depth: [1, 3, 5, 7]}

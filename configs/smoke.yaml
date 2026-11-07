@@ -1,0 +1,17 @@
+# Quick end-to-end check on small content (configs/content_small.yaml). About 3 minutes.
+name: smoke
+seeds: [1]
+fixed:
+  viewers: 40
+  duration: 120
+  warmup: 20
+  clips: 6
+  zipf_alpha: 0.8
+  pattern: changing
+  seg_len: 4
+  depth: 5
+  policy: A
+  cache_frac: 0.5
+  cache_basis: d1
+blocks:
+  - vary: {depth: [7]}

@@ -1,0 +1,32 @@
+# origin (nginx) -> edge (Varnish) -> viewers. The runner (abrlab.runner) drives this file.
+# Paths and port can be changed with env vars (tests use their own).
+services:
+  origin:
+    build: {context: ., dockerfile: docker/origin.Dockerfile}
+    image: abrlab-origin:1
+    cap_add: [NET_ADMIN]          # needed for tc/netem
+    environment:
+      ORIGIN_DELAY_MS: "${ORIGIN_DELAY_MS:-50}"
+      ORIGIN_RATE: "1gbit"
+    volumes:
+      - "${CONTENT_DIR:-./content}:/content:ro"
+      - "${STATE_DIR:-./state}/origin_logs:/logs"
+
+  edge:
+    build: {context: ., dockerfile: docker/edge.Dockerfile}
+    image: abrlab-edge:1
+    depends_on: [origin]
+    ports: ["127.0.0.1:${EDGE_PORT:-8080}:80"]
+    environment:
+      CACHE_KB: "${CACHE_KB:-10240}"     # set by the runner for each run
+    # the cache file lives inside the container, so a new container = empty cache
+    volumes:
+      - "./docker/edge.vcl:/etc/varnish/edge.vcl:ro"
+      - "${STATE_DIR:-./state}/edge_logs:/logs"
+
+  tools:
+    build: {context: ., dockerfile: docker/tools.Dockerfile}
+    image: abrlab-tools:1
+    profiles: [tools]
+    volumes: [".:/work"]
+    working_dir: /work
