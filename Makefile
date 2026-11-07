@@ -11,10 +11,10 @@ GRID    ?= configs/t2_depth.yaml
 setup:                ## host venv (runner) + Docker images
 	python3 -m venv .venv
 	.venv/bin/pip install -q -r requirements-host.txt
-	$(COMPOSE) build
+	$(COMPOSE) --profile tools build
 
 build:
-	$(COMPOSE) build
+	$(COMPOSE) --profile tools build
 
 content:              ## M1: full content (about 22 GB)
 	$(TOOLS) python -m abrlab.content --config configs/content.yaml
