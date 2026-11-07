@@ -205,7 +205,7 @@ def pareto_best(points):
     for s, (b, p) in points.items():
         if any((b2 > b and p2 < p) for s2, (b2, p2) in points.items() if s2 != s):
             continue
-        best.append(s)
+        best.append(int(s))
     return sorted(best)
 
 
@@ -350,7 +350,7 @@ def fig_f2(M, run_dirs, out):
     a2.set_xlabel("Segment length s (seconds)")
     a2.set_ylabel("Mean switch delay (s)")
     a2.set_title("F2b: wait + download")
-    a2.legend(frameon=False, fontsize=8)
+    a2.legend(frameon=False, fontsize=8, loc="upper left")
     _save(fig, out, "F2_switch_delay")
     plt.close(fig)
 

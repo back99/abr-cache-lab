@@ -101,6 +101,17 @@ class Stack:
             raise RuntimeError(f"failed: {' '.join(cmd)}\n{p.stderr or ''}")
         return p
 
+    def kill_orphans(self):
+        """Remove viewer containers left over from an interrupted run, so they
+        cannot send requests into the next run."""
+        proj = self.env.get("COMPOSE_PROJECT_NAME") or ROOT.name.lower().replace(" ", "")
+        ids = subprocess.run(["docker", "ps", "-aq", "--filter", f"label=com.docker.compose.project={proj}",
+                              "--filter", "label=com.docker.compose.service=tools"],
+                             capture_output=True, text=True).stdout.split()
+        if ids:
+            subprocess.run(["docker", "rm", "-f", *ids], capture_output=True)
+        return len(ids)
+
     def prepare_dirs(self):
         for d in ("edge_logs", "origin_logs"):
             (self.state / d).mkdir(parents=True, exist_ok=True)
@@ -198,6 +209,7 @@ def one_run(stack, cfg, sizes, run_dir, meta, fault=None):
     cfg_path = run_dir / "config.json"
     cfg_path.write_text(json.dumps({**cfg, **meta}, indent=1))
 
+    stack.kill_orphans()
     stack.write_edge_conf(cfg["cache_bytes"])
     stack.ensure_origin()
     stack.fresh_edge()
@@ -272,6 +284,17 @@ def main(argv=None):
     out_root = Path(args.runs_dir)
     out_root = (out_root if out_root.is_absolute() else ROOT / out_root) / grid["name"]
     todo = runs[: args.only] if args.only else runs
+    try:
+        n_fail = run_all(stack, todo, out_root, sizes, meta, fault, args.retries)
+    except KeyboardInterrupt:
+        print("\nstopped by user; removing viewer containers")
+        stack.kill_orphans()
+        return 130
+    print(f"finished: {len(todo) - n_fail} ok, {n_fail} failed")
+    return 0 if n_fail == 0 else 2
+
+
+def run_all(stack, todo, out_root, sizes, meta, fault, retries):
     n_fail = 0
     for i, cfg in enumerate(todo, 1):
         run_dir = out_root / cfg["run_id"]
@@ -279,15 +302,14 @@ def main(argv=None):
         if done.exists() and json.loads(done.read_text()).get("status") == "ok":
             print(f"[{i}/{len(todo)}] {cfg['run_id']}: already done")
             continue
-        for attempt in range(1 + (0 if fault else args.retries)):
+        for attempt in range(1 + (0 if fault else retries)):
             print(f"[{i}/{len(todo)}] {cfg['run_id']} (attempt {attempt + 1}) ...", flush=True)
             res = one_run(stack, cfg, sizes, run_dir, meta, fault)
             print(f"    {res}", flush=True)
             if res["status"] == "ok":
                 break
         n_fail += res["status"] != "ok"
-    print(f"finished: {len(todo) - n_fail} ok, {n_fail} failed")
-    return 0 if n_fail == 0 else 2
+    return n_fail
 
 
 if __name__ == "__main__":
