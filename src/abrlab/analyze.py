@@ -322,8 +322,9 @@ def fig_f2(M, run_dirs, out):
     if t3.empty:
         return
     delays = {}
-    for rid, rd in run_dirs.items():
-        row = t3[t3["run_id"] == rid]
+    for key, rd in run_dirs.items():
+        grid, rid = key.split("/", 1)
+        row = t3[(t3["run_id"] == rid) & (t3["grid"] == grid)]
         if row.empty:
             continue
         sw = load_run(rd)["sw"]
@@ -410,8 +411,9 @@ def fig_f4(M, out):
 # ---------------------------------------------------------------- main
 
 def find_runs(root):
-    return {p.parent.name: p.parent for p in sorted(Path(root).glob("*/*/config.json"))
-            if (p.parent / "requests.csv").exists()}
+    """{"grid/run_id": folder}. The grid is part of the key: the pilot and T2 share run ids."""
+    return {f"{p.parent.parent.name}/{p.parent.name}": p.parent
+            for p in sorted(Path(root).glob("*/*/config.json")) if (p.parent / "requests.csv").exists()}
 
 
 def main(argv=None):
