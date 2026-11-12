@@ -1,4 +1,5 @@
-# Python 3.12 + FFmpeg 6.1 (Ubuntu 24.04). Used for content generation and the viewers.
+# tools 이미지: Ubuntu 24.04 + Python 3.12 + FFmpeg 6.1
+# 영상 만들기(content.py), 시청자(viewer.py), 분석(analyze.py), 단위 테스트에 쓴다.
 FROM ubuntu:24.04
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 python3-venv ffmpeg ca-certificates && rm -rf /var/lib/apt/lists/*

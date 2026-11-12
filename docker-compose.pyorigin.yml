@@ -1,5 +1,5 @@
-# Fallback for risk R1: replace the nginx+netem origin with the Python origin
-# (abrlab.origin_app). The runner adds this file when ORIGIN_IMPL=python.
+# 위험 R1 대비: netem이 안 되면 nginx 원본 대신 Python 원본(abrlab.origin_app)을 쓴다.
+# 실행기가 ORIGIN_IMPL=python일 때 이 파일을 docker-compose.yml 위에 덧붙인다.
 services:
   origin:
     build: !reset null

@@ -1,4 +1,4 @@
-# M3 Edge: Varnish from Debian 12 (varnish 7.1).
+# M3 엣지 이미지: Debian 12 + Varnish 7.1
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends varnish && rm -rf /var/lib/apt/lists/*
 COPY docker/edge-entrypoint.sh /edge-entrypoint.sh

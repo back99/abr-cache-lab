@@ -1,3 +1,4 @@
+# pytest 공통 설정: src 폴더를 import 경로에 넣고, "integration" 표시를 등록한다.
 import sys
 from pathlib import Path
 

@@ -1,5 +1,9 @@
 #!/bin/sh
-# Add a fixed delay on the origin link (netem), then start nginx.
+# 원본 컨테이너 시작 스크립트
+# 1) tc netem으로 원본의 네트워크에 고정 지연(기본 50ms)과 속도 제한(1Gbps)을 건다
+#    → 엣지가 MISS로 원본에 갈 때마다 최소 50ms가 걸린다
+# 2) 결과를 netem.txt에 적는다 (실행기가 읽어서 확인한다. 실패하면 실행을 멈춘다)
+# 3) nginx를 시작한다
 set -e
 mkdir -p /logs
 if [ "${ORIGIN_DELAY_MS:-50}" != "0" ]; then
