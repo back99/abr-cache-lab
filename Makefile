@@ -6,7 +6,7 @@ COMPOSE := docker compose
 TOOLS   := $(COMPOSE) run --rm -T tools
 GRID    ?= configs/t2_depth.yaml
 
-.PHONY: setup build content content-small test test-integration smoke pilot run all analyze stop
+.PHONY: setup build content content-small test test-integration smoke pilot run all analyze stop demo hitmiss
 
 setup:                ## host venv (runner) + Docker images
 	python3 -m venv .venv
@@ -44,6 +44,15 @@ all:                  ## every grid, essential first (same order as the cut orde
 
 analyze:              ## M6: metrics, comparisons and figures from the raw logs
 	$(TOOLS) python -m abrlab.analyze --runs runs --out results
+
+demo:                 ## live demo (about 2 min): short run with progress, then its analysis
+	rm -rf runs_demo results_demo
+	PYTHONPATH=src $(PY) -m abrlab.runner --grid configs/demo.yaml --runs-dir runs_demo
+	$(TOOLS) python -m abrlab.analyze --runs runs_demo --out results_demo
+
+hitmiss:              ## ask the edge for one segment twice: MISS, then HIT
+	@curl -s -o /dev/null -D - http://127.0.0.1:8080/s4/clip29/l7/seg029.ts | grep -i x-cache
+	@curl -s -o /dev/null -D - http://127.0.0.1:8080/s4/clip29/l7/seg029.ts | grep -i x-cache
 
 stop:
 	$(COMPOSE) down -t 1

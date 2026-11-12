@@ -1,0 +1,17 @@
+# Live demo for the presentation: 50 viewers, 90 s, on the full content. About 2 minutes.
+# Prints progress every 10 s. Results go to runs_demo/ and results_demo/, not to the real results.
+name: demo
+seeds: [1]
+fixed:
+  viewers: 50
+  duration: 90
+  warmup: 20
+  clips: 30
+  zipf_alpha: 0.8
+  pattern: changing
+  seg_len: 4
+  depth: 7
+  policy: A
+  cache_frac: 0.5
+  cache_basis: d1
+  progress: true

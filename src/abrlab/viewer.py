@@ -75,6 +75,8 @@ class Run:
         self.monitor = []
         self.n = 0
         self.active = 0
+        self.seg_n = 0      # for the live progress line (demo)
+        self.seg_hits = 0
 
     def now(self):
         return asyncio.get_running_loop().time() - self.t0
@@ -92,6 +94,9 @@ class Run:
         r = await throttled_get(self.session, self.base + path, bw,
                                 headers={"X-Req-Id": req_id}, keep_body=keep_body)
         self.active -= 1
+        if kind == "seg" and r["status"] == 200:
+            self.seg_n += 1
+            self.seg_hits += r["x_cache"] == "HIT"
         row = {"req_id": req_id, "viewer": plan.vid, "clip": clip, "kind": kind,
                "level": level if level is not None else "", "seg": seg if seg is not None else "",
                "url": path, "bw_kbps": bw,
@@ -175,6 +180,10 @@ class Run:
                                  "loop_lag_ms": round(lag * 1000, 1), "active": self.active,
                                  "requests": self.n})
             last_cpu, last_t = cpu, nt
+            if self.cfg.get("progress") and int(nt - self.t0) % 10 == 0:
+                hit = self.seg_hits / self.seg_n if self.seg_n else 0
+                print(f"  [{nt - self.t0:4.0f} s] requests {self.n:6d}  in flight {self.active:3d}  "
+                      f"segment HIT so far {hit:5.1%}", flush=True)
 
     async def main(self):
         cfg = self.cfg
