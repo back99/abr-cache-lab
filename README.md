@@ -13,6 +13,38 @@ into byte hit rate, request hit rate, origin load and switch delay, with paired
 
 This is my CSCI 5360 (Web Technologies, Fall 2026) project at Saint Louis University.
 
+## For the grader
+
+**Commit to grade:** the commit with the tag `final` on `main`
+(`git checkout final`). The report gives the same commit hash.
+
+You need Docker Desktop and Python 3. All commands run from this folder.
+
+| Step | Command | Time | What you should see |
+|---|---|---|---|
+| 1. Install | `make setup` | 5 min | A `.venv` folder and 3 Docker images (`abrlab-origin`, `abrlab-edge`, `abrlab-tools`). |
+| 2. Unit tests | `make test` | 10 s | `11 passed, 1 skipped`. The skipped test replays real runs, and `runs/` is not in the repo. |
+| 3. Docker tests | `make test-integration` | 1.5 min | `3 passed`. The output also shows `finished: 0 ok, 1 failed`. This is test C5: it stops the origin on purpose. |
+| 4. Main table and figures | `make figures` | 10 s | `results_check/summary.md` is the same as `results/summary.md`. The H1 line says `diff -0.1337 [-0.1529, -0.1145] -> supported`. `results_check/F1_bhr_vs_depth.png` shows byte hit rates of about 81%, 32%, 21% and 19% for 1, 3, 5 and 7 levels. |
+
+Step 4 uses `results/metrics.csv` (one row per run, 145 runs), which is in the
+repo. The raw logs of the 145 runs (`runs/`, 1.3 GB) are not in the repo.
+
+**Live demo (needs the video files):**
+
+```bash
+make content                # FFmpeg test videos, about 25 min and 27 GB
+docker compose up -d        # origin and edge
+make hitmiss                # X-Cache: MISS, then X-Cache: HIT
+make demo                   # 50 viewers, 90 s, then the analyzer
+```
+
+`make demo` ends with `finished: 1 ok, 0 failed`, and its summary says
+`edge/viewer count match: 1/1 runs` and `C7 LRU replay within 3 points: 1/1 runs`.
+
+**Full reproduction of all results** (about 24 hours on one laptop):
+`make content`, then `make all`, then `make analyze`. This writes `results/`.
+
 ## How it works
 
 ```

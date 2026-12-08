@@ -6,7 +6,7 @@ COMPOSE := docker compose
 TOOLS   := $(COMPOSE) run --rm -T tools
 GRID    ?= configs/t2_depth.yaml
 
-.PHONY: setup build content content-small test test-integration smoke pilot run all analyze stop demo hitmiss
+.PHONY: setup build content content-small test test-integration smoke pilot run all analyze figures stop demo hitmiss
 
 setup:                ## 맥용 Python 환경(.venv) + Docker 이미지 3개 만들기
 	python3 -m venv .venv
@@ -44,6 +44,9 @@ all:                  ## 모든 실험 (필수인 T2, T3부터)
 
 analyze:              ## M6: 로그로 지표, 비교, 그림 F1~F4 만들기 → results/
 	$(TOOLS) python -m abrlab.analyze --runs runs --out results
+
+figures:              ## 저장소의 results/metrics.csv로 비교, summary.md, 그림 F1, F3, F4 다시 만들기 (runs/ 없이, 약 10초) → results_check/
+	$(TOOLS) python -m abrlab.analyze --from-metrics results/metrics.csv --out results_check
 
 demo:                 ## 발표 시연 (약 2분): 시청자 50명, 10초마다 진행 표시, 끝나면 분석
 	rm -rf runs_demo results_demo

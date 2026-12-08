@@ -705,25 +705,33 @@ def main(argv=None):
     ap.add_argument("--runs", default="runs")         # 실행 폴더들이 있는 곳
     ap.add_argument("--out", default="results")       # 결과를 쓸 곳
     ap.add_argument("--no-lru", action="store_true")  # C7 LRU 재생을 건너뛴다 (빠르게)
+    ap.add_argument("--from-metrics", default=None)   # 이미 있는 metrics.csv로 비교, 표, 그림만 다시 만든다
     args = ap.parse_args(argv)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    run_dirs = find_runs(args.runs)
-    if not run_dirs:
-        print("no runs found under", args.runs)
-        return 1
+    run_dirs = {}
+    if args.from_metrics:
+        # 원본 로그(runs/) 없이, 저장소에 들어 있는 metrics.csv에서 다시 만든다.
+        # F2는 실행마다의 switches.csv가 필요해서 이 방법으로는 만들지 않는다.
+        M = pd.read_csv(args.from_metrics)
+        print(f"  loaded {len(M)} runs from {args.from_metrics}")
+    else:
+        run_dirs = find_runs(args.runs)
+        if not run_dirs:
+            print("no runs found under", args.runs)
+            return 1
 
-    # 1) 실행마다 지표
-    rows = []
-    count = 0
-    for key, folder in run_dirs.items():
-        rows.append(run_metrics(folder, with_lru=not args.no_lru))
-        count = count + 1
-        print(f"\r  analyzed {count}/{len(run_dirs)}", end="", flush=True)
-    print()
-    M = pd.DataFrame(rows)
-    M.to_csv(out / "metrics.csv", index=False)
+        # 1) 실행마다 지표
+        rows = []
+        count = 0
+        for key, folder in run_dirs.items():
+            rows.append(run_metrics(folder, with_lru=not args.no_lru))
+            count = count + 1
+            print(f"\r  analyzed {count}/{len(run_dirs)}", end="", flush=True)
+        print()
+        M = pd.DataFrame(rows)
+        M.to_csv(out / "metrics.csv", index=False)
 
     # 2) 비교와 판정
     C, notes = comparisons(M)
@@ -731,7 +739,8 @@ def main(argv=None):
 
     # 3) 그림
     fig_f1(M, out)
-    fig_f2(M, run_dirs, out)
+    if run_dirs:
+        fig_f2(M, run_dirs, out)
     fig_f3(M, out)
     fig_f4(M, out)
 
